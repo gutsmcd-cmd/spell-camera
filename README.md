@@ -1,5 +1,7 @@
 # スペルチェックカメラ / Spell Check Camera
 
+**Includes offline AI (~7 MB) / オフラインAI内蔵（約7 MB）**
+
 看板やメニューの英語のミスを見つける。Spot English spelling mistakes on signs and menus.
 
 - Take a photo, pick one, or snap from the live camera.
