@@ -1,15 +1,15 @@
 // One clear "get the offline AI" card: size, progress bar, automatic retry, and a ready state.
-import { ensure, status, remove, mb, type Progress } from './modelstore'
+import { ensure, status, remove, mb, BUNDLED, type Progress } from './modelstore'
 
 const TXT = {
   en: {
-    title: 'Offline AI', size: 'One-time download: {mb} MB', get: '⬇️ Download offline AI ({mb} MB)', ready: '✅ Ready. Works offline.',
+    title: 'Offline AI', size: 'One-time download: {mb} MB', built: 'Built into this app: {mb} MB', get: '⬇️ Download offline AI ({mb} MB)', ready: '✅ Ready. Works offline.',
     dl: 'Downloading… {got} / {total} MB', check: 'Checking…', retry: 'Connection problem. Trying again in {s} s (attempt {n})…',
     failed: 'Download stopped. Tap to continue where it left off.', resume: '⬇️ Continue download', full: 'Not enough storage on this device. Free some space, then try again.',
     wifi: 'Wi-Fi recommended. If the connection drops, it continues where it left off.', del: 'Remove AI data', delAsk: 'Remove the downloaded AI data? You can download it again later.',
   },
   ja: {
-    title: 'オフラインAI', size: '初回のみダウンロード：{mb} MB', get: '⬇️ オフラインAIをダウンロード（{mb} MB）', ready: '✅ 準備完了。オフラインで使えます。',
+    title: 'オフラインAI', size: '初回のみダウンロード：{mb} MB', built: 'アプリに内蔵：{mb} MB', get: '⬇️ オフラインAIをダウンロード（{mb} MB）', ready: '✅ 準備完了。オフラインで使えます。',
     dl: 'ダウンロード中… {got} / {total} MB', check: '確認中…', retry: '接続の問題。{s}秒後にもう一度試します（{n}回目）…',
     failed: 'ダウンロードが止まりました。タップすると続きから再開します。', resume: '⬇️ 続きからダウンロード', full: '端末の空き容量が足りません。容量をあけてから、もう一度お試しください。',
     wifi: 'Wi-Fiがおすすめです。途中で切れても、続きから再開します。', del: 'AIデータを削除', delAsk: 'ダウンロードしたAIデータを削除しますか？あとでまたダウンロードできます。',
@@ -33,9 +33,9 @@ export function modelCard(lang: () => 'en' | 'ja', keys?: string[], onReady?: ()
   const T = () => TXT[lang()]
   function paint() {
     const t = T()
-    head.textContent = `${t.title} · ${fill(t.size, { mb: mb(total) })}`
+    head.textContent = `${t.title} · ${fill(BUNDLED ? t.built : t.size, { mb: mb(total) })}`
     bar.hidden = isReady || (!busy && !last)
-    del.textContent = t.del; del.hidden = !isReady || busy
+    del.textContent = t.del; del.hidden = !isReady || busy || BUNDLED
     btn.hidden = isReady || busy; btn.disabled = busy
     btn.textContent = last && last.got > 0 ? t.resume : fill(t.get, { mb: mb(total) })
     note.textContent = isReady ? '' : t.wifi

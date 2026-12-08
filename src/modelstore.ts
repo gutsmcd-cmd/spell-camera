@@ -11,8 +11,9 @@ export type Manifest = { version: string; total: number; files: MFile[] }
 export type Progress = { got: number; total: number; phase: 'check' | 'download' | 'retry' | 'ready'; wait?: number; attempt?: number }
 
 const CACHE = 'ai-models-v2'
-// Inside the Android WebView APK the model parts are bundled in the app itself: read them directly, never download.
-export const BUNDLED = typeof location !== 'undefined' && location.hostname === 'appassets.androidplatform.net'
+// Inside Mat's Android APKs the model parts are packed in the app itself: read them directly, never download.
+// appassets.androidplatform.net = Photo to Text APK (WebViewAssetLoader); 127.0.0.1:8774 = the offline-apps WebView shell.
+export const BUNDLED = typeof location !== 'undefined' && (location.hostname === 'appassets.androidplatform.net' || location.host === '127.0.0.1:8774')
 const isWin = typeof document !== 'undefined'
 // Workers are bundled into ./assets/, so ../models/ is the app's models folder in both cases.
 export const MODELS_BASE = new URL(isWin ? 'models/' : '../models/', isWin ? document.baseURI : self.location.href).href
