@@ -11,7 +11,7 @@ void db.askPersist()
 interface Scan { id: string; created: number; img: Blob; w: number; h: number; words: Word[] }
 
 const S = {
-  lang: 'ja' as Lang,
+  lang: 'en' as Lang,
   dialect: 'us' as Dialect,
   personal: new Set<string>(),
   scan: null as Scan | null,
@@ -394,7 +394,7 @@ function view() {
 ;(window as unknown as Record<string, unknown>).__spell = { S, correctedText }
 
 ;(async () => {
-  S.lang = (await db.get<Lang>('kv', 'lang')) ?? 'ja'
+  S.lang = (await db.get<Lang>('kv', 'lang')) ?? 'en'
   S.dialect = (await db.get<Dialect>('kv', 'dialect')) ?? 'us'
   document.documentElement.lang = S.lang
   await personalLoad()
