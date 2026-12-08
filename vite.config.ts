@@ -50,9 +50,9 @@ export default defineConfig({
       includeAssets: ['icons/icon-32.png', 'icons/icon-180.png'],
       manifest: {
         id: MANIFEST_ID,
-        name: 'Spell Check Camera',
-        short_name: 'Spell Check Camera',
-        description: 'Spot English spelling mistakes on signs and menus.',
+        name: "Spell Check Camera",
+        short_name: "Spell Check Camera",
+        description: "Photograph English text and check spelling and simple grammar, offline. 英語の文字を撮って、つづりと簡単な文法をチェック。オフライン。",
         lang: 'en',
         dir: 'ltr',
         start_url: './',
@@ -69,16 +69,22 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        globIgnores: ['tesseract/**'],
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest,woff2,wasm}'],
+        globIgnores: ['models/**'],
+        maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
+            // English OCR data lives in the model store cache (downloaded with the dictionaries); serve it from there offline.
+            urlPattern: ({ url }) => url.pathname.includes('/models/tess/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'ai-models-v2', cacheableResponse: { statuses: [200] } },
+          },
+          {
             // OCR worker/core (same origin), English OCR data + spelling dictionaries (jsDelivr).
             // Fetched once on first scan, then served from cache so it works offline.
-            urlPattern: ({ url }) => url.hostname === 'cdn.jsdelivr.net' || url.pathname.includes('/tesseract/'),
+            urlPattern: ({ url }) => url.pathname.includes('/tesseract/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'spell-camera-data',

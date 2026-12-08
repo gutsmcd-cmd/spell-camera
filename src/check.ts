@@ -1,6 +1,7 @@
 // Offline spell + light grammar checks. Dictionaries (Hunspell en_US / en_GB, via nspell) are fetched
-// once from jsDelivr and kept in the service-worker cache.
+// once with the rest of the offline data (model store: verified, resumable) and then work offline.
 import nspell from 'nspell'
+import { blob } from './modelstore'
 
 export type Dialect = 'us' | 'gb'
 export type Kind = 'ok' | 'miss' | 'unsure' | 'romaji' | 'skip'
@@ -19,20 +20,12 @@ export interface Word {
   fix?: string // replacement chosen by the user (for core)
 }
 
-const DICT_URL: Record<Dialect, string> = {
-  us: 'https://cdn.jsdelivr.net/npm/dictionary-en@4.0.0/',
-  gb: 'https://cdn.jsdelivr.net/npm/dictionary-en-gb@3.0.0/',
-}
 const spellers: Partial<Record<Dialect, Promise<ReturnType<typeof nspell>>>> = {}
 
 export function loadSpeller(d: Dialect) {
   if (!spellers[d]) {
     spellers[d] = (async () => {
-      const get = async (f: string) => {
-        const r = await fetch(DICT_URL[d] + f)
-        if (!r.ok) throw new Error('dict ' + r.status)
-        return r.text()
-      }
+      const get = async (f: string) => (await blob(`dict/${d}/${f}`)).text()
       const [aff, dic] = await Promise.all([get('index.aff'), get('index.dic')])
       const sp = nspell(aff, dic)
       for (const w of EXTRA) sp.add(w)

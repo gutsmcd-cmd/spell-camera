@@ -1,0 +1,30 @@
+{
+ "partMB": 24,
+ "files": [
+  {
+   "repo": "tess",
+   "path": "eng.traineddata.gz",
+   "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz"
+  },
+  {
+   "repo": "dict/us",
+   "path": "index.aff",
+   "url": "https://cdn.jsdelivr.net/npm/dictionary-en@4.0.0/index.aff"
+  },
+  {
+   "repo": "dict/us",
+   "path": "index.dic",
+   "url": "https://cdn.jsdelivr.net/npm/dictionary-en@4.0.0/index.dic"
+  },
+  {
+   "repo": "dict/gb",
+   "path": "index.aff",
+   "url": "https://cdn.jsdelivr.net/npm/dictionary-en-gb@3.0.0/index.aff"
+  },
+  {
+   "repo": "dict/gb",
+   "path": "index.dic",
+   "url": "https://cdn.jsdelivr.net/npm/dictionary-en-gb@3.0.0/index.dic"
+  }
+ ]
+}

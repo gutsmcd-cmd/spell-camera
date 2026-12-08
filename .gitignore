@@ -4,3 +4,5 @@ dist
 *.local
 dev-dist
 public/tesseract
+
+.model-cache/

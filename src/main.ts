@@ -1,4 +1,6 @@
 import './style.css'
+import { modelCard, CARD_CSS } from './modelui'
+import { cleanup, MODELS_BASE } from './modelstore'
 import { registerSW } from 'virtual:pwa-register'
 import { createWorker, type Worker as TWorker } from 'tesseract.js'
 import { dict, type Lang, type Dict } from './i18n'
@@ -19,6 +21,8 @@ const S = {
   sel: -1,
 }
 const T = (): Dict => dict[S.lang]
+document.head.append(Object.assign(document.createElement('style'), { textContent: CARD_CSS }))
+const card = modelCard(() => S.lang, undefined, () => void cleanup(['spell-camera-data-old-unused']))
 const app = document.getElementById('app')!
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string | null | false)[]) => {
   const e = document.createElement(tag)
@@ -47,6 +51,7 @@ function getWorker() {
       workerPath: base + 'worker.min.js',
       corePath: base,
       workerBlobURL: false,
+      langPath: MODELS_BASE + 'tess',
       logger: (m: { status: string; progress: number }) => progressCb(m.status, m.progress),
     })
     worker.catch(() => { worker = null })
@@ -111,6 +116,7 @@ async function fileToCanvas(blob: Blob): Promise<HTMLCanvasElement> {
 
 async function analyse(blob: Blob) {
   try {
+    if (!(await card.ready())) await card.get()
     const c = await fileToCanvas(blob)
     const firstOcr = !(await db.get('kv', 'ocrReady'))
     progressCb = (s, p) => {
@@ -237,7 +243,7 @@ async function home() {
       h('button', { className: 'big primary', testid: 'shoot', onclick: () => shoot.click() }, t.shoot),
       h('button', { className: 'big', testid: 'pick', onclick: () => pick.click() }, t.pick),
       h('button', { className: 'big', testid: 'live', onclick: live }, t.live),
-      shoot, pick,
+      shoot, pick, (card.refresh(), card.el),
       h('div', { className: 'row' }, h('span', { className: 'small' }, t.dictLabel), dialects),
       h('h2', {}, t.history), list,
       h('p', { className: 'foot' }, t.foot), h('p', { className: 'foot' }, t.credit)))
@@ -245,6 +251,7 @@ async function home() {
 
 async function live() {
   const t = T()
+  if (!(await card.ready())) { try { await card.get() } catch { return } }
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
